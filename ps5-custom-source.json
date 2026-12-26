@@ -46,13 +46,15 @@
       "id": "elnino-autoloader",
       "name": "ElNino eymenhuda's Fork Autoloader",
       "filename": "eymenhuda-elninoautoloader.elf",
-      "url": "https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.5/eymenhuda-elninoautoloader.elf",
-      "description": "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00–14.42. Installer ELF; send it only from an already jailbroken console using elfldr or Payload Manager. Firmware compatibility is restricted to 14.00–14.42.",
-      "version": "1.0.5",
+      "url": "https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.6/eymenhuda-elninoautoloader.elf",
+      "description": "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00–14.42. Version 1.0.6 includes a compact autoloader UI and redesigned installer page; the faster jailbreak and 500 ms elfldr handoff from v1.0.5 are retained. Installer ELF; use only on supported firmware.",
+      "version": "1.0.6",
       "category": "Autoloader",
       "author": "eymenhuda",
-      "details_url": "https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.5",
-      "source": "https://github.com/eymenhuda/elnino-autoloader"
+      "details_url": "https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.6",
+      "source": "https://github.com/eymenhuda/elnino-autoloader",
+      "last_update": "2026-12-26",
+      "checksum": "6769b9d98fea6404e05abab11ba4c0409256c0bb49d50ebb9fdc66578edeead7"
     }
   ]
 }
