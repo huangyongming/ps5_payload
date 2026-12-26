@@ -1,5 +1,5 @@
 {
-  "name": "PS5 Custom Payloads - Fenix46 & X-F1REBALL-X",
+  "name": "PS5 Custom Payloads",
   "payloads": [
     {
       "id": "elkerninostuff-kstuff-14xx",
@@ -41,6 +41,18 @@
       "author": "X-F1REBALL-X",
       "details_url": "https://github.com/X-F1REBALL-X/HearBridge-PS5",
       "source": "https://github.com/X-F1REBALL-X/HearBridge-PS5"
+    },
+    {
+      "id": "elnino-autoloader",
+      "name": "ElNino eymenhuda's Fork Autoloader",
+      "filename": "eymenhuda-elninoautoloader.elf",
+      "url": "https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.5/eymenhuda-elninoautoloader.elf",
+      "description": "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00–14.42. Installer ELF; send it only from an already jailbroken console using elfldr or Payload Manager. Firmware compatibility is restricted to 14.00–14.42.",
+      "version": "1.0.5",
+      "category": "Autoloader",
+      "author": "eymenhuda",
+      "details_url": "https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.5",
+      "source": "https://github.com/eymenhuda/elnino-autoloader"
     }
   ]
 }
