@@ -54,6 +54,11 @@ jobs:
                   "asset": re.compile(r"^eymenhuda-elninoautoloader\.elf$", re.I),
                   "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
               },
+              "nanodns-github-latest": {
+                  "repo": "drakmor/nanoDNS",
+                  "asset": re.compile(r"^nanodns\.elf$", re.I),
+                  "version": re.compile(r"\b(v?\d+\.\d+[a-z]?)\b", re.I),
+              },
           }
 
           token = os.environ.get("GH_TOKEN", "")
