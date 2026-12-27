@@ -3,7 +3,7 @@ name: Update PS5 Payload Versions
 on:
   workflow_dispatch:
   schedule:
-    # Check GitHub Latest releases every 6 hours (UTC).
+    # Check GitHub Latest (stable, non-prerelease) every 6 hours (UTC).
     - cron: "23 */6 * * *"
 
 permissions:
@@ -31,33 +31,68 @@ jobs:
           json_path = Path("ps5-custom-source.json")
           data = json.loads(json_path.read_text(encoding="utf-8"))
 
-          # Each entry uses GitHub's /releases/latest endpoint. This endpoint
-          # returns the latest published non-draft, non-prerelease release.
+          # /releases/latest returns the latest published stable release (not a prerelease).
+          # Each asset expression intentionally selects one platform/file from multi-asset releases.
           configs = {
               "elkerninostuff-kstuff-14xx": {
                   "repo": "Fenix46/kstuff-ng-14.xx",
                   "asset": re.compile(r"^kstuff\.elf$", re.I),
                   "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
+                  "note": "kstuff-ng payload. Check the release page for firmware compatibility.",
               },
               "shadowmountplus-github-latest": {
                   "repo": "drakmor/ShadowMountPlus",
                   "asset": re.compile(r"^shadowmountplus\.elf$", re.I),
                   "version": re.compile(r"\b(v?\d+\.\d+beta\d+[a-z]?)\b", re.I),
+                  "note": "ShadowMountPlus ELF payload. Check the release page for firmware and TestKit/Devkit compatibility.",
               },
               "hearbridge-ps5": {
                   "repo": "X-F1REBALL-X/HearBridge-PS5",
                   "asset": re.compile(r"^HearBridge-.*\.elf$", re.I),
                   "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
+                  "note": "HearBridge PS5 ELF payload. Check the release page for firmware compatibility.",
               },
               "elnino-autoloader": {
                   "repo": "eymenhuda/elnino-autoloader",
                   "asset": re.compile(r"^eymenhuda-elninoautoloader\.elf$", re.I),
                   "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
+                  "note": "ElNino Autoloader ELF. Check the release page for firmware compatibility.",
               },
               "nanodns-github-latest": {
                   "repo": "drakmor/nanoDNS",
                   "asset": re.compile(r"^nanodns\.elf$", re.I),
                   "version": re.compile(r"\b(v?\d+\.\d+[a-z]?)\b", re.I),
+                  "note": "nanoDNS PS4/PS5 DNS proxy payload. Check release notes for compatibility.",
+              },
+              "echostretch-kstuff-ng": {
+                  "repo": "EchoStretch/kstuff-ng",
+                  "asset": re.compile(r"^kstuff\.elf$", re.I),
+                  "version": re.compile(r"\b(v?\d+\.\d+)\b", re.I),
+                  "note": "EchoStretch kstuff-ng ELF for PS5 firmware 13.60 and below only. The v1.06 release notes say this asset has not yet been tested on a console; if problems occur, consider v1.05. Do not use on 14.xx.",
+              },
+              "echostretch-kstuff-ng-14xx": {
+                  "repo": "EchoStretch/kstuff-ng",
+                  "asset": re.compile(r"^kstuff-14xx\.elf$", re.I),
+                  "version": re.compile(r"\b(v?\d+\.\d+)\b", re.I),
+                  "note": "EchoStretch kstuff-ng ELF for PS5 firmware 14.00–14.42 only, including 14.10. The v1.06 release notes say rest-mode behavior with an FPKG open is not confirmed on 14.10 and GTA VI crashes have been reported by some users. Do not use on 13.60 or below.",
+              },
+              "ps5sx3-rpcs3": {
+                  "repo": "Swordpdf/PS5SX3",
+                  "asset": re.compile(r"^PS5SX3-[0-9.]+\.zip$", re.I),
+                  "version": re.compile(r"\b(v?\d+\.\d+)\b", re.I),
+                  "note": "PS5SX3 application ZIP, not an ELF payload. Install by FTP as described in the project README; keep the existing rpcs3 data folder.",
+              },
+              "ps5-webkit-autoloader": {
+                  "repo": "itsPLK/ps5-webkit-autoloader",
+                  "asset": re.compile(r"^webkit-autoloader-installer_.*\.elf$", re.I),
+                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
+                  "note": "WebKit Autoloader installer ELF. Check the project README for its current firmware support range before using; prereleases are excluded.",
+              },
+              "leonida-enhanced-edition": {
+                  "repo": "lowbit/leonida-enhanced-edition",
+                  "asset": re.compile(r"^leonida-ee\.elf$", re.I),
+                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
+                  "note": "Leonida GTA VI patch ELF for supported title versions. Check the release notes and README for current firmware and game-copy limitations.",
               },
           }
 
@@ -70,12 +105,14 @@ jobs:
           if token:
               headers["Authorization"] = f"Bearer {token}"
 
-          updated = 0
-          for item in data["payloads"]:
-              config = configs.get(item.get("id"))
-              if not config:
-                  continue
+          items_by_id = {item.get("id"): item for item in data.get("payloads", [])}
+          missing_ids = sorted(set(configs) - set(items_by_id))
+          if missing_ids:
+              raise RuntimeError(f"Missing JSON entries: {missing_ids}")
 
+          updated = 0
+          for payload_id, config in configs.items():
+              item = items_by_id[payload_id]
               api_url = f"https://api.github.com/repos/{config['repo']}/releases/latest"
               request = urllib.request.Request(api_url, headers=headers)
               with urllib.request.urlopen(request, timeout=30) as response:
@@ -96,11 +133,11 @@ jobs:
 
               version = version_match.group(1)
               assets = release.get("assets", [])
-              matching_assets = [a for a in assets if config["asset"].match(a.get("name", ""))]
+              matching_assets = [asset for asset in assets if config["asset"].match(asset.get("name", ""))]
               if len(matching_assets) != 1:
-                  names = [a.get("name") for a in assets]
+                  names = [asset.get("name") for asset in assets]
                   raise RuntimeError(
-                      f"Expected exactly one ELF asset for {config['repo']}; "
+                      f"Expected exactly one matching asset for {config['repo']}; "
                       f"matched {len(matching_assets)}. Release assets: {names}"
                   )
 
@@ -111,9 +148,8 @@ jobs:
               item["details_url"] = release.get("html_url", item.get("details_url", ""))
               item["last_update"] = datetime.now(timezone.utc).date().isoformat()
               item["description"] = (
-                  f"Automatically updated from the GitHub Latest stable release. "
-                  f"Current version: {version}. Download asset: {asset['name']}. "
-                  f"Check the release page for firmware compatibility and release notes."
+                  f"{config['note']} Latest stable release: {version}. "
+                  f"Download asset: {asset['name']}。"
               )
               print(f"{config['repo']}: {version} -> {asset['name']}")
               updated += 1
