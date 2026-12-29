@@ -3,7 +3,7 @@ name: Update PS5 Payload Versions
 on:
   workflow_dispatch:
   schedule:
-    # Check GitHub Latest (stable, non-prerelease) every 6 hours (UTC).
+    # Check GitHub Latest stable (non-prerelease) every 6 hours (UTC).
     - cron: "23 */6 * * *"
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Read latest GitHub releases and update JSON
+      - name: Update both firmware JSON catalogs from GitHub Latest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -28,65 +28,80 @@ jobs:
           from datetime import datetime, timezone
           from pathlib import Path
 
-          json_path = Path("ps5-custom-source.json")
-          data = json.loads(json_path.read_text(encoding="utf-8"))
-
-          # /releases/latest returns the latest published stable release (not a prerelease).
-          # Each asset expression intentionally selects one platform/file from multi-asset releases.
+          # A single workflow updates both JSON catalogs. The `file` value
+          # determines which catalog receives each payload entry.
           configs = {
               "elkerninostuff-kstuff-14xx": {
+                  "file": "ps5-payloads-fw14x.json",
                   "repo": "Fenix46/kstuff-ng-14.xx",
                   "asset": re.compile(r"^kstuff\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：PS5 零售版 14.00、14.10、14.20、14.22、14.23、14.40、14.42。官方以 14.23 為主要分支目標。",
-              },
-              "shadowmountplus-github-latest": {
-                  "repo": "drakmor/ShadowMountPlus",
-                  "asset": re.compile(r"^shadowmountplus\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+beta\d+[a-z]?)\b", re.I),
-                  "note": "支援韌體：官方 1.7beta13a 標示支援至 PS5 FW 14.42；含 14.00/14.10 TestKit ShellCore offsets，1.7beta13b 增加 TestKit/Devkit 偵測。完整最低版本及零售版逐版測試範圍未明確列出。",
-              },
-              "hearbridge-ps5": {
-                  "repo": "X-F1REBALL-X/HearBridge-PS5",
-                  "asset": re.compile(r"^HearBridge-.*\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：專案提及 PS5 Payload SDK v0.50（SDK 涵蓋 FW 14.xx）；HearBridge 本身未公布明確最低/最高韌體或逐版實測清單，請勿視為 14.xx 逐版相容保證。",
+                  "version": re.compile(r"v?\d+\.\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：PS5 零售版 14.00–14.42；官方列出 14.00、14.10、14.20、14.22、14.23、14.40、14.42 profiles。此分支為 14.xx 專用延續版，不應與舊版 kstuff-ng 的 1.00–13.60 ELF 混用。",
               },
               "elnino-autoloader": {
+                  "file": "ps5-payloads-fw14x.json",
                   "repo": "eymenhuda/elnino-autoloader",
                   "asset": re.compile(r"^eymenhuda-elninoautoloader\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：PS5 14.00–14.42，包含 14.00、14.10、14.20、14.22、14.23、14.40、14.42 offsets/calibrations。",
-              },
-              "nanodns-github-latest": {
-                  "repo": "drakmor/nanoDNS",
-                  "asset": re.compile(r"^nanodns\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+[a-z]?)\b", re.I),
-                  "note": "支援韌體：官方 nanoDNS 0.4a Release 明確標示 PS5 1.00–14.42、PS4 1.00–14.04；因此涵蓋 PS5 14.10。此項為 PS4/PS5 DNS proxy payload。",
+                  "version": re.compile(r"v\d+\.\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：PS5 14.00–14.42；專案列出 14.00、14.10、14.20、14.22、14.23、14.40、14.42 offsets/calibrations。此 Autoloader 是 14.xx 專用版本。",
               },
               "echostretch-kstuff-ng-14xx": {
+                  "file": "ps5-payloads-fw14x.json",
                   "repo": "EchoStretch/kstuff-ng",
                   "asset": re.compile(r"^kstuff-14xx\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：僅用於 PS5/PS4 14.00、14.10、14.20、14.22、14.23、14.40、14.42。此設定固定下載 kstuff-14xx.elf；不可與 13.60 以下的 kstuff.elf 互換。14.10/14.23 有 GTA VI 當機回報；14.10、14.20、14.22、14.23、14.40 的遊戲/FPKG 開啟時休眠尚未確認。",
+                  "version": re.compile(r"v?\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：PS5/PS4 14.00、14.10、14.20、14.22、14.23、14.40、14.42。固定使用 kstuff-14xx.elf；不得與 13.60 以下專用的 kstuff.elf 互換，且 ELF 本身不會自動檢查韌體。部分韌體的休眠情境仍有已知未確認項目。",
+              },
+              "shadowmountplus-github-latest": {
+                  "file": "ps5-payloads-fw1-14x.json",
+                  "repo": "drakmor/ShadowMountPlus",
+                  "asset": re.compile(r"^shadowmountplus\.elf$", re.I),
+                  "version": re.compile(r"1\.7beta\d+[a-z]?", re.I),
+                  "version_source": "name",
+                  "note": "韌體支援：官方 Release notes 表示支援至 PS5 FW 14.42，並新增 14.00/14.10 TestKit ShellCore offsets；1.7beta13b 增加 TestKit/Devkit 偵測。官方未列出完整最低韌體版本；TestKit offsets 不代表一般零售版逐版實測。",
+              },
+              "hearbridge-ps5": {
+                  "file": "ps5-payloads-fw1-14x.json",
+                  "repo": "X-F1REBALL-X/HearBridge-PS5",
+                  "asset": re.compile(r"^HearBridge-.*\.elf$", re.I),
+                  "version": re.compile(r"v?\d+\.\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：HearBridge 1.5.3 明確以 PS5 Payload SDK 重建並標示 FW 14.42 支援；專案未公布完整最低/最高韌體矩陣，因此不推定 1.00 起所有版本均相容。",
+              },
+              "nanodns-github-latest": {
+                  "file": "ps5-payloads-fw1-14x.json",
+                  "repo": "drakmor/nanoDNS",
+                  "asset": re.compile(r"^nanodns\.elf$", re.I),
+                  "version": re.compile(r"\d+\.\d+[a-z]?", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：nanoDNS 0.4a 官方 Release 明確標示 PS5 1.00–14.42、PS4 1.00–14.04。此項為 PS4/PS5 DNS proxy payload。",
               },
               "ps5sx3-rpcs3": {
+                  "file": "ps5-payloads-fw1-14x.json",
                   "repo": "Swordpdf/PS5SX3",
                   "asset": re.compile(r"^PS5SX3-[0-9.]+\.zip$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：PS5 FW 最高至 14.42；官方只註明 14.x 曾在 14.09 試用，14.10 尚未明確實測。舊 TB24.1 build 支援至 13.60。這是 ZIP 應用程式檔，不是 ELF。",
+                  "version": re.compile(r"v?\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：PS5SX3 1.0 官方標示最高至 FW 14.42；14.x 只明確記載曾在 14.09 試用。較舊 TB24.1 build 支援至 13.60；1.0 最低韌體未明確列出。此下載是 ZIP 應用程式檔，需依專案說明透過 FTP 複製，不是 ELF payload。",
               },
               "ps5-webkit-autoloader": {
+                  "file": "ps5-payloads-fw1-14x.json",
                   "repo": "itsPLK/ps5-webkit-autoloader",
                   "asset": re.compile(r"^webkit-autoloader-installer_.*\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：PS5 3.00–13.60；官方 README 未列出 14.00 或更高版本支援。",
+                  "version": re.compile(r"v?\d+\.\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：PS5 3.00–13.60；官方 README 未列出 14.00 或更高版本支援。這是 WebKit Autoloader installer ELF，與 14.xx 專用 ElNino Autoloader 不同。",
               },
               "leonida-enhanced-edition": {
+                  "file": "ps5-payloads-fw1-14x.json",
                   "repo": "lowbit/leonida-enhanced-edition",
                   "asset": re.compile(r"^leonida-ee\.elf$", re.I),
-                  "version": re.compile(r"\b(v?\d+\.\d+\.\d+)\b", re.I),
-                  "note": "支援韌體：已測試 13.00；使用者確認 11.20、13.60、14.00、14.23、14.42。官方表示 14.10–14.22、14.40 為設計支援但尚未測試；14.xx PS Store 購買版 GTA VI 不支援。僅適用 GTA VI 01.003.001、01.002.001。",
+                  "version": re.compile(r"v\d+\.\d+\.\d+", re.I),
+                  "version_source": "tag",
+                  "note": "韌體支援：官方 README 記載已測試 PS5 13.00；使用者確認 11.20、13.60、14.00、14.23、14.42，另有測試 build 11.60；14.10–14.22 與 14.40 為設計支援但尚未測試。其他高於 14.23 的版本不會啟動。僅適用 GTA VI 01.003.001 與 01.002.001；PS Store 購買版在 FW 14 有限制。",
               },
           }
 
@@ -94,75 +109,102 @@ jobs:
           headers = {
               "Accept": "application/vnd.github+json",
               "X-GitHub-Api-Version": "2022-11-28",
-              "User-Agent": "ps5-custom-payload-source-updater",
+              "User-Agent": "ps5-payload-source-updater",
           }
           if token:
               headers["Authorization"] = f"Bearer {token}"
 
-          items_by_id = {item.get("id"): item for item in data.get("payloads", [])}
-          missing_ids = sorted(set(configs) - set(items_by_id))
-          if missing_ids:
-              raise RuntimeError(f"Missing JSON entries: {missing_ids}")
+          json_paths = sorted({config["file"] for config in configs.values()})
+          catalogs = {}
+          for filename in json_paths:
+              path = Path(filename)
+              if not path.is_file():
+                  raise FileNotFoundError(f"Missing catalog: {filename}")
+              catalogs[filename] = json.loads(path.read_text(encoding="utf-8"))
 
-          updated = 0
+          items_by_id = {}
+          for filename, catalog in catalogs.items():
+              for item in catalog.get("payloads", []):
+                  payload_id = item.get("id")
+                  if not payload_id:
+                      raise RuntimeError(f"Payload without id in {filename}")
+                  if payload_id in items_by_id:
+                      raise RuntimeError(f"Duplicate payload id across catalogs: {payload_id}")
+                  items_by_id[payload_id] = (filename, item)
+
+          expected_ids = set(configs)
+          actual_ids = set(items_by_id)
+          if actual_ids != expected_ids:
+              raise RuntimeError(
+                  f"Payload IDs do not match updater config. Missing={sorted(expected_ids-actual_ids)}, "
+                  f"unexpected={sorted(actual_ids-expected_ids)}"
+              )
+
           for payload_id, config in configs.items():
-              item = items_by_id[payload_id]
+              filename, item = items_by_id[payload_id]
+              if filename != config["file"]:
+                  raise RuntimeError(
+                      f"Wrong catalog for {payload_id}: expected {config['file']}, found {filename}"
+                  )
+
               api_url = f"https://api.github.com/repos/{config['repo']}/releases/latest"
               request = urllib.request.Request(api_url, headers=headers)
               with urllib.request.urlopen(request, timeout=30) as response:
                   release = json.load(response)
 
               if release.get("draft") or release.get("prerelease"):
-                  raise RuntimeError(f"Unexpected draft/prerelease returned for {config['repo']}")
+                  raise RuntimeError(f"GitHub latest endpoint returned a draft/prerelease: {config['repo']}")
 
-              release_label = release.get("name") or release.get("tag_name", "")
-              version_match = config["version"].search(release_label)
-              if not version_match:
-                  version_match = config["version"].search(release.get("tag_name", ""))
-              if not version_match:
+              version_text = release.get("tag_name", "")
+              if config.get("version_source") == "name":
+                  version_text = release.get("name") or version_text
+              match = config["version"].search(version_text)
+              if not match:
+                  # Fall back to the other release field if the preferred field is unusual.
+                  fallback = release.get("tag_name", "") if version_text != release.get("tag_name", "") else (release.get("name") or "")
+                  match = config["version"].search(fallback)
+              if not match:
                   raise RuntimeError(
                       f"Cannot parse version for {config['repo']}: "
-                      f"name={release_label!r}, tag={release.get('tag_name')!r}"
+                      f"name={release.get('name')!r}, tag={release.get('tag_name')!r}"
                   )
 
-              version = version_match.group(1)
+              version = match.group(0)
               assets = release.get("assets", [])
-              matching_assets = [asset for asset in assets if config["asset"].match(asset.get("name", ""))]
-              if len(matching_assets) != 1:
+              matching = [asset for asset in assets if config["asset"].fullmatch(asset.get("name", ""))]
+              if len(matching) != 1:
                   names = [asset.get("name") for asset in assets]
                   raise RuntimeError(
                       f"Expected exactly one matching asset for {config['repo']}; "
-                      f"matched {len(matching_assets)}. Release assets: {names}"
+                      f"matched {len(matching)}. Assets={names}"
                   )
 
-              asset = matching_assets[0]
+              asset = matching[0]
               item["version"] = version
               item["filename"] = asset["name"]
               item["url"] = asset["browser_download_url"]
               item["details_url"] = release.get("html_url", item.get("details_url", ""))
               item["last_update"] = datetime.now(timezone.utc).date().isoformat()
               item["description"] = (
-                  f"{config['note']} Latest stable release: {version}. "
+                  f"{config['note']} GitHub Latest stable release: {version}. "
                   f"Download asset: {asset['name']}。"
               )
-              print(f"{config['repo']}: {version} -> {asset['name']}")
-              updated += 1
+              print(f"{config['repo']}: {version} -> {asset['name']} [{filename}]")
 
-          if updated != len(configs):
-              raise RuntimeError(f"Updated {updated} of {len(configs)} configured payloads")
-
-          json_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print(f"Updated {updated} payload versions in {json_path}")
+          for filename, catalog in catalogs.items():
+              path = Path(filename)
+              path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              print(f"Wrote {len(catalog.get('payloads', []))} entries: {filename}")
           PY
 
-      - name: Commit updated JSON when changes exist
+      - name: Commit both JSON catalogs when changes exist
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ps5-custom-source.json
+          git add ps5-payloads-fw14x.json ps5-payloads-fw1-14x.json
           if git diff --cached --quiet; then
             echo "No payload release changes detected."
           else
-            git commit -m "chore: update latest PS5 payload versions"
+            git commit -m "chore: update latest PS5 payload catalogs"
             git push
           fi
