@@ -6,13 +6,13 @@
       "id": "elkerninostuff-kstuff-14xx",
       "name": "ElKerninoStuff (Fenix46 kstuff-ng 14.xx)",
       "filename": "kstuff.elf",
-      "url": "https://github.com/Fenix46/kstuff-ng-14.xx/releases/download/v0.1.7/kstuff.elf",
-      "description": "韌體支援：PS5 零售版 14.00–14.42；官方列出 14.00、14.10、14.20、14.22、14.23、14.40、14.42 profiles。此分支為 14.xx 專用延續版，不應與舊版 kstuff-ng 的 1.00–13.60 ELF 混用。 GitHub Latest stable release: v0.1.7. Download asset: kstuff.elf。",
-      "version": "v0.1.7",
+      "url": "https://github.com/Fenix46/kstuff-ng-14.xx/releases/download/v0.1.8/kstuff.elf",
+      "description": "韌體支援：PS5 零售版 14.00–14.42；官方列出 14.00、14.10、14.20、14.22、14.23、14.40、14.42 profiles。此分支為 14.xx 專用延續版，不應與舊版 kstuff-ng 的 1.00–13.60 ELF 混用。 GitHub Latest stable release: v0.1.8. Download asset: kstuff.elf。",
+      "version": "v0.1.8",
       "last_update": "2026-12-29",
       "category": "System",
       "author": "Fenix46",
-      "details_url": "https://github.com/Fenix46/kstuff-ng-14.xx/releases/tag/v0.1.7",
+      "details_url": "https://github.com/Fenix46/kstuff-ng-14.xx/releases/tag/v0.1.8",
       "source": "https://github.com/Fenix46/kstuff-ng-14.xx"
     },
     {
