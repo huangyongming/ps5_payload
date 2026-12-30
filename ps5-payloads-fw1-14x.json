@@ -71,13 +71,13 @@
       "id": "leonida-enhanced-edition",
       "name": "Leonida Enhanced Edition (GTA VI)",
       "filename": "leonida-ee.elf",
-      "url": "https://github.com/lowbit/leonida-enhanced-edition/releases/download/v3.3.0/leonida-ee.elf",
-      "description": "韌體支援：官方 README 記載已測試 PS5 13.00；使用者確認 11.20、13.60、14.00、14.23、14.42，另有測試 build 11.60；14.10–14.22 與 14.40 為設計支援但尚未測試。其他高於 14.23 的版本不會啟動。僅適用 GTA VI 01.003.001 與 01.002.001；PS Store 購買版在 FW 14 有限制。 GitHub Latest stable release: v3.3.0. Download asset: leonida-ee.elf。",
-      "version": "v3.3.0",
+      "url": "https://github.com/lowbit/leonida-enhanced-edition/releases/download/v3.4.0/leonida-ee.elf",
+      "description": "韌體支援：官方 README 記載已測試 PS5 13.00；使用者確認 11.20、13.60、14.00、14.23、14.42，另有測試 build 11.60；14.10–14.22 與 14.40 為設計支援但尚未測試。其他高於 14.23 的版本不會啟動。僅適用 GTA VI 01.003.001 與 01.002.001；PS Store 購買版在 FW 14 有限制。 GitHub Latest stable release: v3.4.0. Download asset: leonida-ee.elf。",
+      "version": "v3.4.0",
       "last_update": "2026-12-30",
       "category": "Game Mods",
       "author": "lowbit",
-      "details_url": "https://github.com/lowbit/leonida-enhanced-edition/releases/tag/v3.3.0",
+      "details_url": "https://github.com/lowbit/leonida-enhanced-edition/releases/tag/v3.4.0",
       "source": "https://github.com/lowbit/leonida-enhanced-edition"
     }
   ]
